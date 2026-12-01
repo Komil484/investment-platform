@@ -1,3 +1,4 @@
+import type { ProjectSort } from "@/lib/constants";
 import { db } from "@/lib/db";
 
 import type { CreateProjectInput,UpdateProjectInput } from "@/lib/validation";
@@ -16,11 +17,20 @@ export type ProjectFilters = {
   minAmount?: number;
   maxAmount?: number;
   minReturn?: number;
+  sort?: ProjectSort;
 };
 
-// US-02 / FR-3: the list investors browse, optionally filtered. Newest projects come first.
+// Ties are broken by newest first, so the order is always the same.
+const SORT_ORDER = {
+  newest: [{ createdAt: "desc" }],
+  return: [{ expectedReturn: "desc" }, { createdAt: "desc" }],
+  "amount-asc": [{ requiredAmount: "asc" }, { createdAt: "desc" }],
+  "amount-desc": [{ requiredAmount: "desc" }, { createdAt: "desc" }],
+} as const satisfies Record<ProjectSort, object[]>;
+
+// US-02 / FR-3: the list investors browse, optionally filtered and sorted. Newest projects come first by default.
 export async function listApprovedProjects(filters: ProjectFilters = {}) {
-  const { q, category, minAmount, maxAmount, minReturn } = filters;
+  const { q, category, minAmount, maxAmount, minReturn, sort = "newest" } = filters;
   return db.project.findMany({
     where: {
       status: "APPROVED",
@@ -29,7 +39,7 @@ export async function listApprovedProjects(filters: ProjectFilters = {}) {
       requiredAmount: { gte: minAmount, lte: maxAmount },
       expectedReturn: { gte: minReturn },
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: [...SORT_ORDER[sort]],
     select: {
       id: true,
       name: true,
