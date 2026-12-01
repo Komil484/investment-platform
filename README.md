@@ -148,6 +148,26 @@ src/
 tests/              Vitest tests
 ```
 
+## Versioning
+
+The project follows [Semantic Versioning](https://semver.org/). A version number is `MAJOR.MINOR.PATCH`:
+
+| Part | When to raise it | Example |
+| --- | --- | --- |
+| MAJOR | A change that breaks existing behaviour, such as removing a page or changing the database in a way old data cannot follow | 1.1.0 → 2.0.0 |
+| MINOR | A new feature that keeps everything else working | 1.0.0 → 1.1.0 |
+| PATCH | A bug fix only | 1.1.0 → 1.1.1 |
+
+When you raise one part, the parts after it go back to 0.
+
+To release a new version:
+
+1. Change `version` in `package.json` (`npm version minor --no-git-tag-version` also updates `package-lock.json`).
+2. Add a section for the version to `CHANGE_LOG.md`, with today's date and your name on your entries.
+3. Merge to `main`, then tag the merge commit `vX.Y.Z` and publish a GitHub release with the changelog section as its notes.
+
+Released versions are listed under [Releases](https://github.com/Komil484/investment-platform/releases).
+
 ## Team
 
 Ahmad, Akmal, Komil, Kamoliddin, Nihola
