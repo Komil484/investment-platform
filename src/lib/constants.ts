@@ -25,3 +25,19 @@ export type ProposalStatus = (typeof PROPOSAL_STATUSES)[number];
 /** The statuses a project owner can give a pending proposal. */
 export const PROPOSAL_DECISIONS = ["ACCEPTED", "REJECTED"] as const satisfies readonly ProposalStatus[];
 export type ProposalDecision = (typeof PROPOSAL_DECISIONS)[number];
+
+/** How investors can order the project list. The first one is the default. */
+export const PROJECT_SORTS = ["newest", "return", "amount-asc", "amount-desc"] as const;
+export type ProjectSort = (typeof PROJECT_SORTS)[number];
+
+export const PROJECT_SORT_LABELS: Record<ProjectSort, string> = {
+  newest: "Newest first",
+  return: "Highest return",
+  "amount-asc": "Lowest amount",
+  "amount-desc": "Highest amount",
+};
+
+/** Turns a value from the URL into a known sort, falling back to newest first. */
+export function parseProjectSort(value: string | undefined): ProjectSort {
+  return PROJECT_SORTS.find((s) => s === value) ?? "newest";
+}
